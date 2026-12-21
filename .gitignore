@@ -1,2 +1,5 @@
 # the executable
 pokedexcli
+
+# the log
+repl.log
