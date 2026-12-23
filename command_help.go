@@ -4,10 +4,13 @@ import (
 	"fmt"
 )
 
-// commandHelp displays usage for registered commands.
-func commandHelp() error {
-	fmt.Print("Welcome to the Pokedex!\nUsage:\n\n")
-	for _, cmd := range getCommands() {
+// commandHelp displays usage for registered commands via reading shared config state.
+func commandHelp(cfg *config) error {
+	fmt.Println()
+	fmt.Println("Welcome to the Pokedex!")
+	fmt.Println("Usage:")
+	fmt.Println()
+	for _, cmd := range cfg.commands {
 		fmt.Printf("%s: %s\n", cmd.name, cmd.description)
 	}
 	return nil

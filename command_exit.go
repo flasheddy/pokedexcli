@@ -6,7 +6,7 @@ import (
 )
 
 // commandExit works as callback for the command exit to close Pokedex.
-func commandExit() error {
+func commandExit(cfg *config) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
