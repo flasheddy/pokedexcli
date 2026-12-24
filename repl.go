@@ -11,6 +11,8 @@ import (
 // enables shared state for the REPL and its commands.
 type config struct {
 	commands map[string]cliCommand
+	nextUrl  string
+	lastUrl  string
 }
 
 // cliCommand defines a command registry,
@@ -69,6 +71,16 @@ func getCommands() map[string]cliCommand {
 			name:        "exit",
 			description: "Exit the Pokedex",
 			callback:    commandExit,
+		},
+		"map": {
+			name:        "map",
+			description: "Displays the names of 20 location areas in the Pokemon world",
+			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displays back the names of 20 location areas",
+			callback:    commandMapb,
 		},
 	}
 }
