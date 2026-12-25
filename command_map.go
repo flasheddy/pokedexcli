@@ -1,86 +1,42 @@
 package main
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
-	"io"
-	"net/http"
 )
 
-// LocAreaRes maps the response of PokeAPI location area list,
-// Next, Previous ared used in config for pagination,
-// LocArea are consumed by commandMap, and commandMapb.
-type LocAreaRes struct {
-	Count    int       `json:"count"`
-	Next     string    `json:"next"`
-	Previous string    `json:"previous"`
-	Results  []LocArea `json:"results"`
-}
-
-type LocArea struct {
-	Name string `json:"name"`
-	Url  string `json:"url"`
-}
-
-// commandMap displays the names of 20 location areas in Pokemon world.
-func commandMap(cfg *config) error {
-	res, err := http.Get(cfg.nextUrl)
+// commandMapf displays the names of the next page of location areas.
+func commandMapf(cfg *config) error {
+	locationsResp, err := cfg.pokeapiClient.ListLocations(cfg.nextLocationsURL)
 	if err != nil {
-		return fmt.Errorf("error making request: %v", err)
-	}
-	defer res.Body.Close()
-
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return fmt.Errorf("error reading response body: %v", err)
+		return err
 	}
 
-	locAreaRes := LocAreaRes{}
-	err = json.Unmarshal(body, &locAreaRes)
-	if err != nil {
-		return fmt.Errorf("error unmarshaling json: %v", err)
+	cfg.nextLocationsURL = locationsResp.Next
+	cfg.prevLocationsURL = locationsResp.Previous
+
+	for _, loc := range locationsResp.Results {
+		fmt.Println(loc.Name)
 	}
-
-	cfg.nextUrl = locAreaRes.Next     // Set the url for the next map
-	cfg.lastUrl = locAreaRes.Previous // Set the url for the mapb
-
-	for _, locArea := range locAreaRes.Results {
-		fmt.Println(locArea.Name)
-	}
-
 	return nil
 }
 
-// commandMapb displays back the names of 20 location areas in Pokemon world.
+// commandMapb displays the names of the previous page of location areas.
 func commandMapb(cfg *config) error {
-	if cfg.lastUrl == "" {
-		fmt.Println("You're on the first page")
-		return nil
+	if cfg.prevLocationsURL == nil {
+		return errors.New("you're on the first page")
 	}
 
-	res, err := http.Get(cfg.lastUrl)
+	locationResp, err := cfg.pokeapiClient.ListLocations(cfg.prevLocationsURL)
 	if err != nil {
-		return fmt.Errorf("error making request: %v", err)
-	}
-	defer res.Body.Close()
-
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return fmt.Errorf("error reading response body: %v", err)
+		return err
 	}
 
-	locAreaRes := LocAreaRes{}
-	err = json.Unmarshal(body, &locAreaRes)
-	if err != nil {
-		return fmt.Errorf("error unmarshaling json: %v", err)
+	cfg.nextLocationsURL = locationResp.Next
+	cfg.prevLocationsURL = locationResp.Previous
+
+	for _, loc := range locationResp.Results {
+		fmt.Println(loc.Name)
 	}
-
-	cfg.nextUrl = locAreaRes.Next     // Set the url for the map
-	cfg.lastUrl = locAreaRes.Previous // Set the url for the next mapb
-
-	for _, locArea := range locAreaRes.Results {
-		fmt.Println(locArea.Name)
-	}
-
 	return nil
 }

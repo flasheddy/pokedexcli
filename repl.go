@@ -5,25 +5,28 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/flasheddy/pokedexcli/internal/pokeapi"
 )
 
-// config holds the command registry,
-// enables shared state for the REPL and its commands.
+// config holds the command registry, PokeAPI client, and pagination URLs,
+// enabling shared state for the REPL and its commands.
 type config struct {
-	commands map[string]cliCommand
-	nextUrl  string
-	lastUrl  string
+	commands         map[string]cliCommand
+	pokeapiClient    pokeapi.Client
+	nextLocationsURL *string
+	prevLocationsURL *string
 }
 
-// cliCommand defines a command registry,
-// cliCommand.callback takes `*config` to enable state shared.
+// cliCommand defines a single command whose callback receives `*config`
+// for shared state.
 type cliCommand struct {
 	name        string
 	description string
 	callback    func(*config) error
 }
 
-// startRepl takes cfg of `*config`, supports command loopkup in the REPL.
+// startRepl runs the REPL loop, looking up and calling commands from cfg.
 func startRepl(cfg *config) {
 	reader := bufio.NewScanner(os.Stdin)
 	for {
@@ -54,7 +57,7 @@ func startRepl(cfg *config) {
 	}
 }
 
-// cleanInput parses input and returns slice of strings for repl usage, such as command definitions.
+// cleanInput lowercases input and splits it into whitespace-separated fields.
 func cleanInput(text string) []string {
 	return strings.Fields(strings.ToLower(text))
 }
@@ -74,12 +77,12 @@ func getCommands() map[string]cliCommand {
 		},
 		"map": {
 			name:        "map",
-			description: "Displays the names of 20 location areas in the Pokemon world",
-			callback:    commandMap,
+			description: "Get the next page of locations",
+			callback:    commandMapf,
 		},
 		"mapb": {
 			name:        "mapb",
-			description: "Displays back the names of 20 location areas",
+			description: "Get the previous page of locations",
 			callback:    commandMapb,
 		},
 	}
